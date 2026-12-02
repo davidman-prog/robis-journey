@@ -1,28 +1,46 @@
+// מנתח המילים: הופך את הטקסט שהילד כתב לרשימה של מילים מסומנות
+
+// תבנית (טופס ריק) של מילה אחת
 export type Token = {
-  type: string;
-  value: string | number;
-  line: number;
+  type: string;           // סוג המילה: "number" או "direction"
+  value: string | number; // המילה עצמה: טקסט או מספר
+  line: number;           // מספר השורה בקוד של הילד, מתחיל מ־1
 };
 
-export function tokenize(text: string) {
+// מקבלת טקסט, ומחזירה רשימה של מילים
+export function tokenize(text: string): Token[] {
+  // חותכים את הטקסט לשורות, לפי מעבר שורה, מה יוצא? רשימה של שורות
   const lines = text.split("\n");
+
+  // שקית ריקה למילים. יוצרים אותה לפני הלולאה, כדי שלא תתרוקן בכל סיבוב
   const tokens: Token[] = [];
+
+  // עוברים על כל השורות. i הוא מספר השורה, ומתחיל מ־0
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
+
+    //  חותכים את השורה למילים, לפי רווח מה יוצא? רשימה של שורות
     const words = line.split(" ");
+
+    // עוברים על כל המילים בשורה
     for (let j = 0; j < words.length; j++) {
       const word = words[j];
+
+      // שני רווחים צמודים יוצרים מילה ריקה, ומדלגים עליה
       if (word === "") continue;
 
+      // מנסים להפוך את המילה למספר. אם היא לא מספר, יוצא NaN
       const num = Number(word);
 
       if (!Number.isNaN(num)) {
+        // זה מספר: שומרים אותו כמספר
         tokens.push({
           type: "number",
           value: num,
-          line: i + 1,
+          line: i + 1, // הילד סופר שורות מ-1, והלולאה מ-0
         });
       } else {
+        // זו מילה: בינתיים כל מילה מסומנת ככיוון (זמני)
         tokens.push({
           type: "direction",
           value: word,
@@ -31,5 +49,7 @@ export function tokenize(text: string) {
       }
     }
   }
+
+  // מחזירים את כל המילים
   return tokens;
 }
