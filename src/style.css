@@ -294,3 +294,17 @@ code {
     border-right-color: var(--border);
   }
 }
+#board {
+  display: flex;
+  direction: ltr;
+  justify-content: center;
+  gap: 4px;
+}
+
+.cell {
+  width: 60px;
+  height: 60px;
+  border: 2px solid #4a90d9;
+  font-size: 40px;
+  text-align: center;
+}

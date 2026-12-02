@@ -1,6 +1,12 @@
+export type Token = {
+  type: string;
+  value: string | number;
+  line: number;
+};
+
 export function tokenize(text: string) {
   const lines = text.split("\n");
-  const tokens = [];
+  const tokens: Token[] = [];
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const words = line.split(" ");
