@@ -1,10 +1,11 @@
+import { directions, keywords } from "./words";
 // מנתח המילים: הופך את הטקסט שהילד כתב לרשימה של מילים מסומנות
 
 // תבנית (טופס ריק) של מילה אחת
 export type Token = {
-  type: string;           // סוג המילה: "number" או "direction"
+  type: string; // סוג המילה: "number" או "direction" או keyword או unknown
   value: string | number; // המילה עצמה: טקסט או מספר
-  line: number;           // מספר השורה בקוד של הילד, מתחיל מ־1
+  line: number; // מספר השורה בקוד של הילד, מתחיל מ־1
 };
 
 // מקבלת טקסט, ומחזירה רשימה של מילים
@@ -19,7 +20,7 @@ export function tokenize(text: string): Token[] {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
 
-    //  חותכים את השורה למילים, לפי רווח מה יוצא? רשימה של שורות
+    //  חותכים את השורה למילים, לפי רווח מה יוצא? רשימה של מילים
     const words = line.split(" ");
 
     // עוברים על כל המילים בשורה
@@ -40,12 +41,28 @@ export function tokenize(text: string): Token[] {
           line: i + 1, // הילד סופר שורות מ-1, והלולאה מ-0
         });
       } else {
-        // זו מילה: בינתיים כל מילה מסומנת ככיוון (זמני)
-        tokens.push({
-          type: "direction",
-          value: word,
-          line: i + 1,
-        });
+        if (directions.includes(word)) {
+          // המילה ברשימת הכיוונים
+          tokens.push({
+            type: "direction",
+            value: word,
+            line: i + 1,
+          });
+        } else if (keywords.includes(word)) {
+          // המילה ברשימת מילות המפתח
+          tokens.push({
+            type: "keyword",
+            value: word,
+            line: i + 1,
+          });
+        } else {
+          // המילה לא באף רשימה: מילה לא מוכרת (רמה 1 של המגיה תטפל בה)
+          tokens.push({
+            type: "unknown",
+            value: word,
+            line: i + 1,
+          });
+        }
       }
     }
   }
