@@ -32,17 +32,28 @@ export function run(tokens: Token[]): Step[] {
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i];
 
-    // האם המילה הנוכחית היא ימינה?
-    if (token.value === "ימינה") {
+    // האם המילה הנוכחית היא כיוון?
+    if (token.type === "direction") {
       // המילה שאחריה (במקום i ועוד 1) היא המספר: כמה פעמים לזוז
       // סימן השאלה: אם אין מילה אחרי ימינה, לא קורסים
       // במקרה כזה count יהיה NaN, והלולאה למטה לא תרוץ
       const count = Number(tokens[i + 1]?.value);
 
-      // חוזרים count פעמים. בכל פעם רובי זז משבצת אחת
+      // כמה השורה והעמודה משתנות בכל צעד. מתחילים ב-0, ומשנים לפי הכיוון
+      let rowChange = 0; // כמה השורה משתנה בכל צעד
+      let colChange = 0; // כמה העמודה משתנה בכל צעד
+
+      if (token.value === "ימינה") colChange = 1;
+      else if (token.value === "שמאלה") colChange = -1;
+      else if (token.value === "למעלה") rowChange = -1;
+      else if (token.value === "למטה") rowChange = 1;
+
+      // זזים משבצת אחת לפי השינוי
       for (let k = 0; k < count; k++) {
         // זזים עמודה אחת ימינה
-        col = col + 1;
+        col = col + colChange;
+        row = row + rowChange;
+
         // רושמים את המקום החדש כצעד, בסוף השקית
         steps.push({ row: row, col: col });
       }
