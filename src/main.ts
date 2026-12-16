@@ -5,21 +5,45 @@
 // ==========================================================
 
 // מביאים את קובץ העיצוב
-import './style.css'
+import "./style.css";
 // מביאים את מנתח המילים (הסו-שף)
-import { tokenize } from './lang/lexer'
+import { tokenize } from "./lang/lexer";
 // מביאים את המפרש (השף)
-import { run } from './lang/interpreter'
+import { run } from "./lang/interpreter";
 
 // ----------------------------------------------------------
 // חלק 1: תולים את הדף בתוך המסגרת app שב-index.html
 // מה שבין הגרשיים ההפוכים הוא HTML, כלומר מה שרואים על המסך:
 // כותרת, לוח של 5 משבצות (רובי בראשונה), תיבה לקוד וכפתור
 // ----------------------------------------------------------
-document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
+document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
 <h1>המסע של רובי</h1>
 <div id="board">
   <div class="cell">🤖</div>
+  <div class="cell"></div>
+  <div class="cell"></div>
+  <div class="cell"></div>
+  <div class="cell"></div>
+
+  <div class="cell"></div>
+  <div class="cell"></div>
+  <div class="cell"></div>
+  <div class="cell"></div>
+  <div class="cell"></div>
+  
+  <div class="cell"></div>
+  <div class="cell"></div>
+  <div class="cell"></div>
+  <div class="cell"></div>
+  <div class="cell"></div>
+
+  <div class="cell"></div>
+  <div class="cell"></div>
+  <div class="cell"></div>
+  <div class="cell"></div>
+  <div class="cell"></div>
+
+  <div class="cell"></div>
   <div class="cell"></div>
   <div class="cell"></div>
   <div class="cell"></div>
@@ -28,7 +52,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
 
 <textarea id="code"></textarea>
 <button id="run-button">הפעל</button>
-`
+`;
 
 // ----------------------------------------------------------
 // חלק 2: תופסים ביד את מה שצריך מהדף
@@ -36,34 +60,40 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
 // ----------------------------------------------------------
 
 // הכפתור הפעל
-const button = document.querySelector<HTMLButtonElement>('#run-button')!
+const button = document.querySelector<HTMLButtonElement>("#run-button")!;
 // התיבה שבה הילד כותב קוד
-const codeBox = document.querySelector<HTMLTextAreaElement>('#code')!
+const codeBox = document.querySelector<HTMLTextAreaElement>("#code")!;
 // כל המשבצות, כרשימה. מקום 0 הוא המשבצת השמאלית
-const cells = document.querySelectorAll<HTMLDivElement>('.cell')
+const cells = document.querySelectorAll<HTMLDivElement>(".cell");
 
 // ----------------------------------------------------------
 // חלק 3: הפעמון. הקוד בפנים רץ רק כשלוחצים על הכפתור
 // ----------------------------------------------------------
-button.addEventListener('click', () => {
+button.addEventListener("click", () => {
   // הטקסט שהילד כתב הופך לרשימת מילים
-  const tokens = tokenize(codeBox.value)
+  const tokens = tokenize(codeBox.value);
   // רשימת המילים הופכת לרשימת צעדים
-  const steps = run(tokens)
+  const steps = run(tokens);
 
-  // הצעד האחרון הוא המקום שבו רובי מסיים
-  // אם אין צעדים בכלל, רובי בנקודת ההתחלה
-  const last = steps[steps.length - 1] ?? { row: 0, col: 0 };
+  // עוברים על כל הצעדים, אחד אחד
+  for (let i = 0; i < steps.length; i++) {
+    const step = steps[i];
+    // לכל צעד מכוונים שעון, וכך רובי הולך צעד אחרי צעד
+    setTimeout(
+      () => {
+        // אם הצעד הזה מחוץ ללוח, רובי לא זז, ויוצאים
+        // יוצאים לפני הניקוי, כדי שרובי לא יימחק
+        if (step.col < 0 || step.col >= 5 || step.row < 0 || step.row >= 5)
+          return;
 
-  // אם הצעד האחרון מחוץ ללוח, רובי לא זז, ויוצאים
-  // יוצאים לפני הניקוי, כדי שרובי לא יימחק
-  if (!last || last.col < 0 || last.col >= cells.length) return;
-
-  // מרוקנים את כל המשבצות, כדי שלא יהיו שני רובים
-  for (let i = 0; i < cells.length; i++) {
-    cells[i].textContent = ''
+        // מרוקנים את כל המשבצות, כדי שלא יהיו שני רובים
+        for (let c = 0; c < cells.length; c++) {
+          cells[c].textContent = "";
+        }
+        // שמים את רובי במשבצת: שורה כפול 5, ועוד עמודה
+        cells[step.row * 5 + step.col].textContent = "🤖";
+      },
+      (i + 1) * 400,
+    );
   }
-
-  // שמים את רובי במשבצת של הצעד האחרון
-  cells[last.col].textContent = '🤖'
-})
+});
