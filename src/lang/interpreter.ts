@@ -50,9 +50,14 @@ export function run(tokens: Token[]): Step[] {
 
       // זזים משבצת אחת לפי השינוי
       for (let k = 0; k < count; k++) {
-        // זזים עמודה אחת ימינה
+        // זזים משבצת אחת בכיוון שנבחר
         col = col + colChange;
         row = row + rowChange;
+
+        // אם רובי יצא מהלוח, עוצרים כאן ולא ממשיכים
+        if (row < 0 || row > 4 || col < 0 || col > 4) {
+          return steps; // מחזירים את כל הצעדים עד עכשיו, בלי להוסיף את הצעד האחרון
+        }
 
         // רושמים את המקום החדש כצעד, בסוף השקית
         steps.push({ row: row, col: col });
