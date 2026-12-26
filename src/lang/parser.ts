@@ -9,21 +9,22 @@ export type Move = {
   line: number; // מספר השורה בקוד של הילד, מתחיל מ־1
 };
 
-export function parse  (tokens: Token[]): Move[] {
+export function parse(tokens: Token[]): Move[] {
   const moves: Move[] = [];
-    for (let i = 0; i < tokens.length; i++) {
-        const token = tokens[i];
 
-        // אם המילה היא כיוון, והבאה אחריה היא מספר, יוצרים פעולה חדשה ומוסיפים אותה לרשימה
-        if (token.type === "direction" && tokens[i + 1]?.type === "number") {
-            const count = Number(tokens[i + 1]?.value);// המילה שאחריה היא המספר: כמה פעמים לזוז
-            moves.push({
-                type: "move",
-                direction: token.value as string,
-                count: count,
-                line: token.line,
-            });
-        }
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (token.type === "direction" && tokens[i + 1]?.type === "number") {
+
+        // יצירת אובייקט Move חדש עם המידע מהטוקנים
+        const move: Move = {
+            type: "move",                       // סוג הפעולה: תמיד "move"
+            direction: token.value as string,   // הכיוון של התנועה (למעלה, למטה, ימינה, שמאלה)
+            count: Number(tokens[i + 1].value),// מספר הצעדים לזוז בכיוון הזה
+            line: token.line,                   // מספר השורה בקוד של הילד, מתחיל מ־1
+        };
+        moves.push(move);
     }
-    return moves;
+  }
+  return moves;
 }
