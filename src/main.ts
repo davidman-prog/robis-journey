@@ -16,7 +16,7 @@ import { parse } from "./lang/parser";
 // ----------------------------------------------------------
 // חלק 1: תולים את הדף בתוך המסגרת app שב-index.html
 // מה שבין הגרשיים ההפוכים הוא HTML, כלומר מה שרואים על המסך:
-// כותרת, לוח של 5 משבצות (רובי בראשונה), תיבה לקוד וכפתור
+// כותרת, לוח של 5 על 5 משבצות (רובי בראשונה), תיבה לקוד, מקום להודעות וכפתור
 // ----------------------------------------------------------
 document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
 <h1>המסע של רובי</h1>
@@ -52,7 +52,8 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
   <div class="cell"></div>
 </div>
 
-<textarea id="code"></textarea>
+<textarea id="code" dir="rtl"></textarea>
+<p id="message" dir="rtl"></p>
 <button id="run-button">הפעל</button>
 `;
 
@@ -65,6 +66,8 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
 const button = document.querySelector<HTMLButtonElement>("#run-button")!;
 // התיבה שבה הילד כותב קוד
 const codeBox = document.querySelector<HTMLTextAreaElement>("#code")!;
+// המקום שבו מציגים הודעות לילד
+const messageBox = document.querySelector<HTMLParagraphElement>("#message")!;
 // כל המשבצות, כרשימה. מקום 0 הוא המשבצת השמאלית
 const cells = document.querySelectorAll<HTMLDivElement>(".cell");
 
@@ -72,10 +75,23 @@ const cells = document.querySelectorAll<HTMLDivElement>(".cell");
 // חלק 3: הפעמון. הקוד בפנים רץ רק כשלוחצים על הכפתור
 // ----------------------------------------------------------
 button.addEventListener("click", () => {
-  // הטקסט שהילד כתב הופך לרשימת מילים
+  // הטקסט שהילד כתב בתיבה הופך לרשימת מילים
   const tokens = tokenize(codeBox.value);
-  // המילים הופכות לפעולות (parse), והפעולות הופכות לצעדים (run)
-  const steps = run(parse(tokens));
+  // parse מחזירה ארגז: פעולות (moves) ושגיאות (errors)
+  const result = parse(tokens);
+
+  // יש שגיאה? מראים לילד הודעה על השגיאה הראשונה, ויוצאים.
+  // בגלל ה־return, רובי לא זז (כך כתוב באפיון)
+  if (result.errors.length > 0) {
+    const error = result.errors[0];
+    messageBox.textContent = `בשורה ${error.line} כתבת "${error.word}",
+     אבל לא כתבת כמה צעדים. נסה למשל: ${error.word} 2`;
+    return;
+  }
+  // אין שגיאה: מוחקים הודעה ישנה, אם נשארה מלחיצה קודמת
+  messageBox.textContent = "";
+  // הפעולות הופכות לרשימת צעדים
+  const steps = run(result.moves);
 
   // עוברים על כל הצעדים, אחד אחד
   for (let i = 0; i < steps.length; i++) {

@@ -1,14 +1,17 @@
 import { directions, keywords } from "./words";
 // מנתח המילים: הופך את הטקסט שהילד כתב לרשימה של מילים מסומנות
 
-// תבנית (טופס ריק) של מילה אחת
+/** תבנית (טופס ריק) של מילה אחת */
 export type Token = {
-  type: string; // סוג המילה: "number" או "direction" או keyword או unknown
-  value: string | number; // המילה עצמה: טקסט או מספר
-  line: number; // מספר השורה בקוד של הילד, מתחיל מ־1
+  /** סוג המילה: "number", "direction", "keyword" או "unknown" */
+  type: string;
+  /** המילה עצמה: טקסט, או מספר אם type הוא "number" */
+  value: string | number;
+  /** מספר השורה בקוד של הילד, מתחיל מ־1 */
+  line: number;
 };
 
-// מקבלת טקסט, ומחזירה רשימה של מילים
+/** מקבלת את הטקסט שהילד כתב, ומחזירה רשימה של טוקנים */
 export function tokenize(text: string): Token[] {
   // חותכים את הטקסט לשורות, לפי מעבר שורה, מה יוצא? רשימה של שורות
   const lines = text.split("\n");
