@@ -83,4 +83,15 @@ describe("interpreter", () => {
       { row: 0, col: 4 },
     ]);
   });
+
+  // רובי בעמודה 0, והקיר בעמודה 2: רובי עוצר לפני הקיר
+  it("stops before a wall", () => {
+    const moves: Move[] = [
+      { type: "move", direction: "ימינה", count: 4, line: 1 },
+    ];
+
+    const walls = [{ row: 0, col: 2 }];
+
+    expect(run(moves, walls)).toEqual([{ row: 0, col: 1 }]);
+  });
 });

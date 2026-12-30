@@ -17,8 +17,8 @@ export type Step = {
   col: number;
 };
 
-/** מקבלת רשימת פעולות, ומחזירה רשימת צעדים. עוצרת אם רובי יוצא מהלוח */
-export function run(moves: Move[]): Step[] {
+/** מקבלת פעולות וקירות, ומחזירה רשימת צעדים. עוצרת בקיר או בקצה הלוח */
+export function run(moves: Move[], walls: Step[] = []): Step[] {
   // נקודת ההתחלה של רובי: הפינה השמאלית העליונה
   // let ולא const, כי המיקום משתנה כשרובי זז
   let row = 0;
@@ -53,6 +53,13 @@ export function run(moves: Move[]): Step[] {
       // אם רובי יצא מהלוח, עוצרים כאן ולא ממשיכים
       if (row < 0 || row > 4 || col < 0 || col > 4) {
         return steps; // מחזירים את כל הצעדים עד עכשיו, בלי להוסיף את הצעד האחרון
+      }
+
+      // עוברים על כל הקירות. אם יש קיר במקום החדש, עוצרים
+      for (let w = 0; w < walls.length; w++) {
+        if (walls[w].row === row && walls[w].col === col) {
+          return steps;
+        }
       }
 
       // רושמים את המקום החדש כצעד, בסוף השקית
