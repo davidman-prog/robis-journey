@@ -71,6 +71,23 @@ const messageBox = document.querySelector<HTMLParagraphElement>("#message")!;
 // כל המשבצות, כרשימה. מקום 0 הוא המשבצת השמאלית
 const cells = document.querySelectorAll<HTMLDivElement>(".cell");
 
+// הקירות על הלוח. בינתיים אחד, ובהמשך הם יגיעו מקובץ השלב
+const walls = [{ row: 0, col: 2 }];
+
+// מציירת את הלוח מחדש: מנקה הכול, מציירת קירות, ואז את רובי
+function drawBoard(robiRow: number, robiCol: number) {
+  for (let c = 0; c < cells.length; c++) {
+    cells[c].textContent = "";
+  }
+  for (let w = 0; w < walls.length; w++) {
+    cells[walls[w].row * 5 + walls[w].col].textContent = "🧱";
+  }
+  cells[robiRow * 5 + robiCol].textContent = "🤖";
+}
+
+// ציור ראשון, כשהדף נפתח: רובי בפינה
+drawBoard(0, 0);
+
 // ----------------------------------------------------------
 // חלק 3: הפעמון. הקוד בפנים רץ רק כשלוחצים על הכפתור
 // ----------------------------------------------------------
@@ -94,7 +111,7 @@ button.addEventListener("click", () => {
   // אין שגיאה: מוחקים הודעה ישנה, אם נשארה מלחיצה קודמת
   messageBox.textContent = "";
   // הפעולות הופכות לרשימת צעדים
-  const steps = run(result.moves);
+  const steps = run(result.moves, walls);
 
   // עוברים על כל הצעדים, אחד אחד
   for (let i = 0; i < steps.length; i++) {
@@ -107,12 +124,8 @@ button.addEventListener("click", () => {
         if (step.col < 0 || step.col >= 5 || step.row < 0 || step.row >= 5)
           return;
 
-        // מרוקנים את כל המשבצות, כדי שלא יהיו שני רובים
-        for (let c = 0; c < cells.length; c++) {
-          cells[c].textContent = "";
-        }
-        // שמים את רובי במשבצת: שורה כפול 5, ועוד עמודה
-        cells[step.row * 5 + step.col].textContent = "🤖";
+        // מציירים את הלוח מחדש, עם רובי במקום החדש
+        drawBoard(step.row, step.col);
       },
       (i + 1) * 400,
     );
