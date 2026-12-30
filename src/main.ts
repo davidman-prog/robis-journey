@@ -84,8 +84,11 @@ button.addEventListener("click", () => {
   // בגלל ה־return, רובי לא זז (כך כתוב באפיון)
   if (result.errors.length > 0) {
     const error = result.errors[0];
-    messageBox.textContent = `בשורה ${error.line} כתבת "${error.word}",
-     אבל לא כתבת כמה צעדים. נסה למשל: ${error.word} 2`;
+    if (error.type === "unknown-word") {
+      messageBox.textContent = `בשורה ${error.line} אני לא מכיר את המילה "${error.word}". בדוק אם כתבת אותה נכון, אות אחרי אות.`;
+    } else {
+      messageBox.textContent = `בשורה ${error.line} כתבת "${error.word}", אבל לא כתבת כמה צעדים. נסה למשל: ${error.word} 2`;
+    }
     return;
   }
   // אין שגיאה: מוחקים הודעה ישנה, אם נשארה מלחיצה קודמת

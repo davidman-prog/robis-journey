@@ -62,6 +62,8 @@ test("parser: missing number gives one error", () => {
   expect(parse(tokens)).toEqual(expected);
 });
 
+// הילד כתב "ימינה" בשורה 1, ואת המספר 3 לבד בשורה 2.
+// כל פקודה בשורה משלה, ולכן מצפים לשגיאה על שורה 1, בלי פעולות.
 test("parser: number on the next line gives an error", () => {
   const tokens = [
     { type: "direction", value: "ימינה", line: 1 },
@@ -71,6 +73,22 @@ test("parser: number on the next line gives an error", () => {
   const expected = {
     moves: [],
     errors: [{ type: "missing-number", word: "ימינה", line: 1 }],
+  };
+
+  expect(parse(tokens)).toEqual(expected);
+});
+
+// הילד טעה בכתיב וכתב "ימנה". parse לא מנחשת למה הוא התכוון,
+// אלא רושמת שגיאה עם המילה בדיוק כמו שהוא כתב אותה.
+test("parser: unknown word gives an error", () => {
+  const tokens = [
+    { type: "unknown", value: "ימנה", line: 1 },
+    { type: "number", value: 2, line: 1 },
+  ];
+
+  const expected = {
+    moves: [], // ← חור 3
+    errors: [{ type: "unknown-word", word: "ימנה", line: 1 }], // ← חור 4
   };
 
   expect(parse(tokens)).toEqual(expected);
