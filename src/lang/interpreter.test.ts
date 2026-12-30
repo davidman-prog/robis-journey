@@ -18,7 +18,10 @@ describe("interpreter", () => {
     ];
 
     // מפעילים את המפרש, ומשווים: מצפים לצעד אחד, לעמודה 1
-    expect(run(moves)).toEqual([{ row: 0, col: 1 }]);
+    expect(run(moves)).toEqual({
+      steps: [{ row: 0, col: 1 }],
+      outcome: "finished",
+    });
   });
 
   // למטה משנה רק את השורה, ונרשם צעד על כל משבצת
@@ -27,10 +30,13 @@ describe("interpreter", () => {
       { type: "move", direction: "למטה", count: 2, line: 1 },
     ];
 
-    expect(run(moves)).toEqual([
-      { row: 1, col: 0 },
-      { row: 2, col: 0 },
-    ]);
+    expect(run(moves)).toEqual({
+      steps: [
+        { row: 1, col: 0 },
+        { row: 2, col: 0 },
+      ],
+      outcome: "finished",
+    });
   });
 
   // שתי פקודות: רובי הולך ימינה ואז חוזר צעד אחד
@@ -40,11 +46,14 @@ describe("interpreter", () => {
       { type: "move", direction: "שמאלה", count: 1, line: 2 },
     ];
 
-    expect(run(moves)).toEqual([
-      { row: 0, col: 1 },
-      { row: 0, col: 2 },
-      { row: 0, col: 1 },
-    ]);
+    expect(run(moves)).toEqual({
+      steps: [
+        { row: 0, col: 1 },
+        { row: 0, col: 2 },
+        { row: 0, col: 1 },
+      ],
+      outcome: "finished",
+    });
   });
 
   // למטה ואז למעלה: רובי חוזר לנקודת ההתחלה
@@ -54,10 +63,13 @@ describe("interpreter", () => {
       { type: "move", direction: "למעלה", count: 1, line: 2 },
     ];
 
-    expect(run(moves)).toEqual([
-      { row: 1, col: 0 },
-      { row: 0, col: 0 },
-    ]);
+    expect(run(moves)).toEqual({
+      steps: [
+        { row: 1, col: 0 },
+        { row: 0, col: 0 },
+      ],
+      outcome: "finished",
+    });
   });
 
   // שמאלה מהפינה יוצא מהלוח: עוצרים מיד, השקית ריקה
@@ -67,7 +79,10 @@ describe("interpreter", () => {
       { type: "move", direction: "ימינה", count: 2, line: 2 },
     ];
 
-    expect(run(moves)).toEqual([]);
+    expect(run(moves)).toEqual({
+      steps: [],
+      outcome: "stuck",
+    });
   });
 
   // ימינה 5: עמודה 5 מחוץ ללוח, אז נרשמים רק 4 צעדים
@@ -76,12 +91,15 @@ describe("interpreter", () => {
       { type: "move", direction: "ימינה", count: 5, line: 1 },
     ];
 
-    expect(run(moves)).toEqual([
-      { row: 0, col: 1 },
-      { row: 0, col: 2 },
-      { row: 0, col: 3 },
-      { row: 0, col: 4 },
-    ]);
+    expect(run(moves)).toEqual({
+      steps: [
+        { row: 0, col: 1 },
+        { row: 0, col: 2 },
+        { row: 0, col: 3 },
+        { row: 0, col: 4 },
+      ],
+      outcome: "stuck",
+    });
   });
 
   // רובי בעמודה 0, והקיר בעמודה 2: רובי עוצר לפני הקיר
@@ -92,6 +110,9 @@ describe("interpreter", () => {
 
     const walls = [{ row: 0, col: 2 }];
 
-    expect(run(moves, walls)).toEqual([{ row: 0, col: 1 }]);
+    expect(run(moves, walls)).toEqual({
+      steps: [{ row: 0, col: 1 }],
+      outcome: "stuck",
+    });
   });
 });

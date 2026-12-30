@@ -110,8 +110,11 @@ button.addEventListener("click", () => {
   }
   // אין שגיאה: מוחקים הודעה ישנה, אם נשארה מלחיצה קודמת
   messageBox.textContent = "";
+  drawBoard(0, 0);
+
   // הפעולות הופכות לרשימת צעדים
-  const steps = run(result.moves, walls);
+  const runResult = run(result.moves, walls);
+  const steps = runResult.steps;
 
   // עוברים על כל הצעדים, אחד אחד
   for (let i = 0; i < steps.length; i++) {
@@ -129,5 +132,12 @@ button.addEventListener("click", () => {
       },
       (i + 1) * 400,
     );
+  }
+
+  if (runResult.outcome === "stuck") {
+    setTimeout(() => {
+      messageBox.textContent =
+        "אופס! רובי נתקע ואין לו לאן ללכת. הוא מחכה לרעיון חדש ממך!";
+    }, (steps.length + 1) * 400);
   }
 });
