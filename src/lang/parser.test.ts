@@ -61,3 +61,17 @@ test("parser: missing number gives one error", () => {
 
   expect(parse(tokens)).toEqual(expected);
 });
+
+test("parser: number on the next line gives an error", () => {
+  const tokens = [
+    { type: "direction", value: "ימינה", line: 1 },
+    { type: "number", value: 3, line: 2 },
+  ];
+
+  const expected = {
+    moves: [],
+    errors: [{ type: "missing-number", word: "ימינה", line: 1 }],
+  };
+
+  expect(parse(tokens)).toEqual(expected);
+});

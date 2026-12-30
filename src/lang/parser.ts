@@ -40,7 +40,7 @@ export function parse(tokens: Token[]): ParseResult {
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i];
     if (token.type === "direction") {
-      if (tokens[i + 1]?.type === "number") {
+      if (tokens[i + 1]?.type === "number" && token.line === tokens[i + 1].line ) {
         const move: Move = {
           type: "move", // סוג הפעולה: תמיד "move"
           direction: token.value as string, // הכיוון של התנועה (למעלה, למטה, ימינה, שמאלה)
