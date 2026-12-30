@@ -115,4 +115,44 @@ describe("interpreter", () => {
       outcome: "stuck",
     });
   });
+
+  // הבית בעמודה 3, ורובי מגיע אליו בדיוק
+  it("reaches home", () => {
+    const moves: Move[] = [
+      { type: "move", direction: "ימינה", count: 3, line: 1 },
+    ];
+
+    const home = { row: 0, col: 3 };
+
+    expect(run(moves, [], home)).toEqual({
+      steps: [
+        { row: 0, col: 1 },
+        { row: 0, col: 2 },
+        { row: 0, col: 3 },
+      ],
+      outcome: "success",
+    });
+  });
+
+  // רובי עובר את הבית ולא נעצר בו, אז זו לא הצלחה
+  it("passes home without stopping", () => {
+    // מכינים: הילד כתב ימינה 4
+    const moves: Move[] = [
+      { type: "move", direction: "ימינה", count: 4, line: 1 },
+    ];
+
+    // הבית בעמודה 3, צעד אחד לפני המקום שבו רובי ייעצר
+    const home = { row: 0, col: 3 };
+
+    // מפעילים ומשווים
+    expect(run(moves, [], home)).toEqual({
+      steps: [
+        { row: 0, col: 1 },
+        { row: 0, col: 2 },
+        { row: 0, col: 3 }, // כאן רובי עובר בבית, וממשיך
+        { row: 0, col: 4 }, // הצעד הרביעי
+      ],
+      outcome: "finished", // הפקודות נגמרו, אבל רובי לא בבית
+    });
+  });
 });

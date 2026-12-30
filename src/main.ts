@@ -74,6 +74,9 @@ const cells = document.querySelectorAll<HTMLDivElement>(".cell");
 // הקירות על הלוח. בינתיים אחד, ובהמשך הם יגיעו מקובץ השלב
 const walls = [{ row: 0, col: 2 }];
 
+// הבית של רובי. בינתיים קבוע, ובהמשך הוא יגיע מקובץ השלב
+const home = { row: 2, col: 3 };
+
 // מציירת את הלוח מחדש: מנקה הכול, מציירת קירות, ואז את רובי
 function drawBoard(robiRow: number, robiCol: number) {
   for (let c = 0; c < cells.length; c++) {
@@ -82,6 +85,7 @@ function drawBoard(robiRow: number, robiCol: number) {
   for (let w = 0; w < walls.length; w++) {
     cells[walls[w].row * 5 + walls[w].col].textContent = "🧱";
   }
+  cells[home.row * 5 + home.col].textContent = "🏠";
   cells[robiRow * 5 + robiCol].textContent = "🤖";
 }
 
@@ -113,7 +117,7 @@ button.addEventListener("click", () => {
   drawBoard(0, 0);
 
   // הפעולות הופכות לרשימת צעדים
-  const runResult = run(result.moves, walls);
+  const runResult = run(result.moves, walls, home);
   const steps = runResult.steps;
 
   // עוברים על כל הצעדים, אחד אחד
@@ -135,9 +139,19 @@ button.addEventListener("click", () => {
   }
 
   if (runResult.outcome === "stuck") {
+    setTimeout(
+      () => {
+        messageBox.textContent =
+          "אופס! רובי נתקע ואין לו לאן ללכת. הוא מחכה לרעיון חדש ממך!";
+      },
+      (steps.length + 1) * 400,
+    );
+  }
+
+  // אם רובי הגיע הביתה, חוגגים
+  if (runResult.outcome === "success") {
     setTimeout(() => {
-      messageBox.textContent =
-        "אופס! רובי נתקע ואין לו לאן ללכת. הוא מחכה לרעיון חדש ממך!";
-    }, (steps.length + 1) * 400);
+      messageBox.textContent = "🎉🎉🎉 וואוו בן אדם!! עשית את זה!! 🎉🎉🎉";
+    }, steps.length * 400);
   }
 });
