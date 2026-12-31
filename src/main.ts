@@ -9,7 +9,7 @@ import "./style.css";
 // מביאים את מנתח המילים
 import { tokenize } from "./lang/lexer";
 // מביאים את המפרש
-import { run } from "./lang/interpreter";
+import { run, type Step } from "./lang/interpreter";
 // מביאים את מנתח הדקדוק
 import { parse } from "./lang/parser";
 
@@ -77,14 +77,34 @@ const walls = [{ row: 0, col: 2 }];
 // הבית של רובי. בינתיים קבוע, ובהמשך הוא יגיע מקובץ השלב
 const home = { row: 2, col: 3 };
 
+// הכוכבים שרובי צריך לאסוף. בינתיים אחד, ובהמשך הם יגיעו מקובץ השלב
+const stars = [{ row: 1, col: 1 }];
+
 // מציירת את הלוח מחדש: מנקה הכול, מציירת קירות, ואז את רובי
-function drawBoard(robiRow: number, robiCol: number) {
+function drawBoard(robiRow: number, robiCol: number, visited: Step[] = []) {
   for (let c = 0; c < cells.length; c++) {
     cells[c].textContent = "";
   }
   for (let w = 0; w < walls.length; w++) {
     cells[walls[w].row * 5 + walls[w].col].textContent = "🧱";
   }
+
+    // עוברים על כל הכוכבים, ומציירים רק את מי שעוד לא נאסף
+  for (let s = 0; s < stars.length; s++) {
+    let collected = false; // הפתק: עוד לא נאסף
+
+    for (let k = 0; k < visited.length; k++) {
+      // האם רובי כבר עבר על הכוכב הזה?
+      if (visited[k].row === stars[s].row && visited[k].col === stars[s].col) { // חור
+        collected = true;
+      }
+    }
+
+    if (collected === false) {
+      cells[stars[s].row * 5 + stars[s].col].textContent = "⭐";
+    }
+  }
+
   cells[home.row * 5 + home.col].textContent = "🏠";
   cells[robiRow * 5 + robiCol].textContent = "🤖";
 }
@@ -119,7 +139,7 @@ button.addEventListener("click", () => {
   drawBoard(0, 0);
 
   // הפעולות הופכות לרשימת צעדים
-  const runResult = run(result.moves, walls, home);
+  const runResult = run(result.moves, walls, home, stars);
   const steps = runResult.steps;
 
   // עוברים על כל הצעדים, אחד אחד
@@ -134,7 +154,7 @@ button.addEventListener("click", () => {
           return;
 
         // מציירים את הלוח מחדש, עם רובי במקום החדש
-        drawBoard(step.row, step.col);
+        drawBoard(step.row, step.col, steps.slice(0, i + 1));
       },
       (i + 1) * 400,
     );
@@ -157,12 +177,19 @@ button.addEventListener("click", () => {
     }, steps.length * 400);
   }
 
-  
   // אם הפקודות נגמרו ורובי לא בבית, מעודדים לנסות שוב
   if (runResult.outcome === "finished") {
     setTimeout(() => {
       messageBox.textContent =
         "רובי סיים את כל הפקודות, אבל עוד לא הגיע הביתה. תנסה שוב!";
+    }, steps.length * 400);
+  }
+
+  // רובי בבית, אבל פספס כוכב
+  if (runResult.outcome === "missing-star") {
+    setTimeout(() => {
+      messageBox.textContent =
+        "הגעת הביתה, אבל לא אספת את כל הכוכבים. תנסה שוב, גאון!";
     }, steps.length * 400);
   }
 });
