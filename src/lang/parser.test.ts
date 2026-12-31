@@ -93,3 +93,21 @@ test("parser: unknown word gives an error", () => {
 
   expect(parse(tokens)).toEqual(expected);
 });
+
+// הילד כתב "למטה 2 ימינה 3" בשורה אחת.
+//  אנחנו רוצים שכל פקודה תהיה בשורה משלה, ולכן מצפים לשגיאה על הפקודה השנייה.
+test("parser: two commands on one line give an error", () => {
+  const tokens = [
+    { type: "direction", value: "למטה", line: 1 },
+    { type: "number", value: 2, line: 1 },
+    { type: "direction", value: "ימינה", line: 1 },
+    { type: "number", value: 3, line: 1 },
+  ];
+
+  const expected = {
+    moves: [{ type: "move", direction: "למטה", count: 2, line: 1 }],
+    errors: [{ type: "two-commands", word: "ימינה", line: 1 }],
+  };
+
+  expect(parse(tokens)).toEqual(expected);
+});

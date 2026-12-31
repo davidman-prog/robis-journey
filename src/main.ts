@@ -107,6 +107,8 @@ button.addEventListener("click", () => {
     const error = result.errors[0];
     if (error.type === "unknown-word") {
       messageBox.textContent = `בשורה ${error.line} אני לא מכיר את המילה "${error.word}". בדוק אם כתבת אותה נכון, אות אחרי אות.`;
+    } else if (error.type === "two-commands") {
+      messageBox.textContent = `בשורה ${error.line} כתבת שתי פקודות, אבל כל פקודה צריכה שורה משלה. תוריד את "${error.word}" לשורה הבאה, ואל תתבאס, אתה גאון!`;
     } else {
       messageBox.textContent = `בשורה ${error.line} כתבת "${error.word}", אבל לא כתבת כמה צעדים. נסה למשל: ${error.word} 2`;
     }

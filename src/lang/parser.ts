@@ -14,10 +14,10 @@ export type Move = {
   line: number;
 };
 
-/** שגיאה אחת: חסר מספר אחרי כיוון, או מילה לא מוכרת */
+/** שגיאה אחת: חסר מספר אחרי כיוון, מילה לא מוכרת, או שתי פקודות באותה שורה */
 export type ParseError = {
-  /** סוג השגיאה:  "missing-number" או "unknown-word"*/
-  type: "missing-number" | "unknown-word";
+  /** סוג השגיאה: "missing-number", "unknown-word" או "two-commands" */
+  type: "missing-number" | "unknown-word" | "two-commands";
   /** המילה שהשגיאה עליה, בדיוק כמו שהילד כתב אותה */
   word: string;
   /** מספר השורה בקוד של הילד, מתחיל מ־1 */
@@ -44,13 +44,26 @@ export function parse(tokens: Token[]): ParseResult {
         tokens[i + 1]?.type === "number" &&
         token.line === tokens[i + 1].line
       ) {
+
         const move: Move = {
           type: "move", // סוג הפעולה: תמיד "move"
           direction: token.value as string, // הכיוון של התנועה (למעלה, למטה, ימינה, שמאלה)
           count: Number(tokens[i + 1].value), // מספר הצעדים לזוז בכיוון הזה
           line: token.line, // מספר השורה בקוד של הילד, מתחיל מ־1
         };
-        moves.push(move);
+
+        // האם הפקודה האחרונה שכבר נרשמה נמצאת באותה שורה?
+        if (moves[moves.length - 1]?.line === move.line) {
+          const error: ParseError = {
+            type: "two-commands",
+            word: move.direction,
+            line: move.line,
+          };
+          errors.push(error);
+        } else {
+          moves.push(move);
+        }
+
       } else {
         const error: ParseError = {
           type: "missing-number", // סוג השגיאה: תמיד "missing-number"
@@ -65,8 +78,8 @@ export function parse(tokens: Token[]): ParseResult {
         word: token.value as string, // המילה, בדיוק כמו שהילד כתב
         line: token.line, // מספר השורה בקוד של הילד, מתחיל מ־1
       };
-      errors.push(error); 
-    } 
+      errors.push(error);
+    }
   }
   return { moves, errors };
 }
