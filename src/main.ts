@@ -156,4 +156,13 @@ button.addEventListener("click", () => {
       messageBox.textContent = "🎉🎉🎉 וואוו בן אדם!! עשית את זה!! 🎉🎉🎉";
     }, steps.length * 400);
   }
+
+  
+  // אם הפקודות נגמרו ורובי לא בבית, מעודדים לנסות שוב
+  if (runResult.outcome === "finished") {
+    setTimeout(() => {
+      messageBox.textContent =
+        "רובי סיים את כל הפקודות, אבל עוד לא הגיע הביתה. תנסה שוב!";
+    }, steps.length * 400);
+  }
 });
