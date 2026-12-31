@@ -155,4 +155,48 @@ describe("interpreter", () => {
       outcome: "finished", // הפקודות נגמרו, אבל רובי לא בבית
     });
   });
+
+  // רובי הגיע הביתה, אבל לא עבר בכוכב, אז זו עוד לא הצלחה
+  it("reaches home but misses a star", () => {
+    const moves: Move[] = [
+      { type: "move", direction: "ימינה", count: 3, line: 1 },
+    ];
+
+    const home = { row: 0, col: 3 };
+    const stars = [{ row: 1, col: 1 }]; // חור 1
+
+    expect(run(moves, [], home, stars)).toEqual({
+      steps: [
+        { row: 0, col: 1 },
+        { row: 0, col: 2 },
+        { row: 0, col: 3 },
+      ],
+      outcome: "missing-star", // חור 3
+    });
+  });
+
+  
+  // הכוכב באותה שורה, אבל אחרי הבית, ורובי לא הגיע אליו
+  it("misses a star in the same row", () => {
+    // הילד כתב: ימינה 3
+    const moves: Move[] = [
+      { type: "move", direction: "ימינה", count: 3, line: 1 },
+    ];
+
+    // הבית בעמודה 3, ושם רובי נעצר
+    const home = { row: 0, col: 3 };
+
+    // הכוכב באותה שורה של הבית, עמודה אחת אחריו
+    const stars = [{ row: 0, col: 4 }]; 
+
+    // מפעילים ומשווים
+    expect(run(moves, [], home, stars)).toEqual({
+      steps: [
+        { row: 0, col: 1 },
+        { row: 0, col: 2 },
+        { row: 0, col: 3 }, // כאן רובי נעצר, לפני הכוכב
+      ],
+      outcome: "missing-star", // חור 3: רובי בבית, אבל הכוכב פוספס
+    });
+  });
 });

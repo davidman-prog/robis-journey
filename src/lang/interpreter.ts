@@ -19,11 +19,16 @@ export type Step = {
 
 export type RunResult = {
   steps: Step[];
-  outcome: "stuck" | "finished" | "success";
+  outcome: "stuck" | "finished" | "success" | "missing-star";
 };
 
 /** מקבלת פעולות וקירות, ומחזירה רשימת צעדים. עוצרת בקיר או בקצה הלוח */
-export function run(moves: Move[], walls: Step[] = [], home?: Step): RunResult {
+export function run(
+  moves: Move[],
+  walls: Step[] = [],
+  home?: Step,
+  stars: Step[] = [],
+): RunResult {
   // נקודת ההתחלה של רובי: הפינה השמאלית העליונה
   // let ולא const, כי המיקום משתנה כשרובי זז
   let row = 0;
@@ -74,6 +79,23 @@ export function run(moves: Move[], walls: Step[] = [], home?: Step): RunResult {
 
   // כל הפקודות נגמרו. אם רובי עומד בדיוק בבית, הוא הצליח
   if (home?.row === row && home?.col === col) {
+    // עוברים על כל הכוכבים, ומחפשים כל אחד ברשימת הצעדים
+    for (let s = 0; s < stars.length; s++) {
+      let found = false; // הפתק בהתחלה
+
+      for (let k = 0; k < steps.length; k++) {
+        // האם הצעד הזה נמצא בדיוק על הכוכב?
+        if (steps[k].row === stars[s].row && steps[k].col === stars[s].col) {
+
+          found = true; 
+        }
+      }
+
+      // עברנו על כל הצעדים. אם הפתק לא השתנה, הכוכב פוספס
+      if (found === false) {
+        return { steps: steps, outcome: "missing-star" }; // חור 4
+      }
+    }
     return { steps: steps, outcome: "success" };
   }
 
